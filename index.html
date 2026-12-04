@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#f1f5f9;padding:16px}
+.app{max-width:420px;margin:auto;background:white;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.1)}
+.header{background:linear-gradient(135deg,#7c3aed,#db2777);color:white;padding:22px;text-align:center}
+.header h1{font-size:22px}
+.header p{font-size:13px;opacity:.9;margin-top:4px}
+.total-box{background:#fdf2f8;margin:16px;padding:16px;border-radius:14px;text-align:center}
+.total-box span{font-size:13px;color:#666}
+.total-box h2{font-size:32px;color:#db2777;margin-top:4px}
+.form{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+input,select{padding:13px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:15px;outline:none;width:100%}
+input:focus,select:focus{border-color:#7c3aed}
+button.add{background:#7c3aed;color:white;border:none;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+.filters{display:flex;gap:8px;padding:16px;overflow-x:auto}
+.filters button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:white;white-space:nowrap;cursor:pointer}
+.filters button.active{background:#111;color:white}
+.list{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:12px}
+.item b{font-size:15px}
+.item small{color:#888;font-size:12px}
+.right{display:flex;align-items:center;gap:10px}
+.price{font-weight:800;color:#db2777}
+.del{background:#fee2e2;color:#ef4444;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px}
+.empty{text-align:center;color:#999;padding:20px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header"><h1>💰 Expense Tracker</h1><p>Track Your Daily Expenses</p></div>
+<div class="total-box"><span>Total Spent</span><h2 id="total">₹ 0</h2><span id="count">0 Expenses</span></div>
+<div class="form">
+<input id="name" placeholder="Kya kharcha kiya? Ex: Vada Pav">
+<input id="amount" type="number" placeholder="Amount ₹ Ex: 50">
+<select id="category"><option value="Food">🍔 Food</option><option value="Travel">🚌 Travel</option><option value="Study">📚 Study</option><option value="Shopping">🛍️ Shopping</option><option value="Other">✨ Other</option></select>
+<button class="add" onclick="addExpense()">+ Add Expense</button>
+</div>
+<div class="filters">
+<button class="active" onclick="setFilter('All',this)">All</button>
+<button onclick="setFilter('Food',this)">Food</button>
+<button onclick="setFilter('Travel',this)">Travel</button>
+<button onclick="setFilter('Study',this)">Study</button>
+<button onclick="setFilter('Shopping',this)">Shopping</button>
+<button onclick="setFilter('Other',this)">Other</button>
+</div>
+<div class="list" id="list"></div>
+</div>
+<script>
+let expenses = JSON.parse(localStorage.getItem('expenses')||'[]');
+let filter='All';
+function addExpense(){
+let n=document.getElementById('name').value.trim();
+let a=document.getElementById('amount').value;
+let c=document.getElementById('category').value;
+if(!n||!a){alert('Please enter Name and Amount!');return;}
+expenses.unshift({name:n,amount:Number(a),cat:c,date:new Date().toLocaleDateString()});
+localStorage.setItem('expenses',JSON.stringify(expenses));
+document.getElementById('name').value='';document.getElementById('amount').value='';
+render();
+}
+function del(i){expenses.splice(i,1);localStorage.setItem('expenses',JSON.stringify(expenses));render();}
+function setFilter(f,btn){filter=f;document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function render(){
+let list=document.getElementById('list');
+let total=expenses.reduce((s,e)=>s+e.amount,0);
+document.getElementById('total').innerText='₹ '+total;
+document.getElementById('count').innerText=expenses.length+' Expenses';
+let show=expenses.map((e,i)=>({...e,idx:i})).filter(e=>filter==='All'||e.cat===filter);
+if(show.length===0){list.innerHTML='<div class="empty">No expenses yet. Add one! 😊</div>';return;}
+list.innerHTML=show.map(e=>`<div class="item"><div><b>${e.name}</b><br><small>${e.cat} • ${e.date}</small></div><div class="right"><span class="price">₹${e.amount}</span><button class="del" onclick="del(${e.idx})">×</button></div></div>`).join('');
+}
+render();
+</script>
+</body>
+</html>
