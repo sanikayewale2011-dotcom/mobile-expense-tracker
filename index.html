@@ -1,109 +1,177 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Expense Tracker Pro</title>
+<link rel="manifest" href="manifest.json">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:#f1f5f9}
-.app{max-width:420px;margin:auto;background:white;min-height:100vh;position:relative;padding-bottom:75px}
-.header{background:linear-gradient(135deg,#7c3aed,#db2777);color:white;padding:20px;text-align:center}
-.page{display:none;padding:16px}
+body{background:#f1f5f9;padding-bottom:80px}
+.header{background:#7c3aed;color:#fff;padding:20px;text-align:center;border-radius:0 0 20px 20px}
+.header h1{font-size:22px}
+.header p{font-size:13px;opacity:0.9}
+.card{background:#fff;margin:15px;padding:16px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,0.06)}
+.card h3{font-size:15px;margin-bottom:8px}
+.budget-bar{background:#e9d5ff;height:12px;border-radius:20px;overflow:hidden;margin:10px 0}
+.budget-fill{height:100%;background:#22c55e;width:0%;transition:0.5s}
+.budget-fill.warning{background:#f59e0b}
+.budget-fill.danger{background:#ef4444}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+button{width:100%;padding:13px;background:#7c3aed;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
+button:active{transform:scale(0.98)}
+.exp-item{display:flex;gap:10px;background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:10px;align-items:center}
+.exp-item img{width:50px;height:50px;object-fit:cover;border-radius:10px}
+.exp-item b{font-size:15px}
+.exp-item span{font-size:12px;color:#64748b}
+.price{margin-left:auto;font-weight:700;color:#7c3aed}
+.del{color:red;background:none;width:auto;padding:5px;font-size:18px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;box-shadow:0 -2px 10px rgba(0,0,0,0.08)}
+.nav div{text-align:center;font-size:13px;color:#94a3b8;cursor:pointer}
+.nav div.active{color:#7c3aed;font-weight:700}
+.page{display:none;padding:5px}
 .page.active{display:block}
-.box{background:#fdf2f8;padding:16px;border-radius:14px;text-align:center}
-.box h2{font-size:30px;color:#db2777}
-.bar{background:#e5e7eb;height:10px;border-radius:10px;margin-top:10px;overflow:hidden}
-.bar div{height:100%;background:#22c55e;transition:.3s}
-.warn{color:red;font-weight:700;margin-top:8px}
-.card{background:#f8fafc;padding:12px;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between}
-input,select,textarea{width:100%;padding:12px;border:1.5px solid #ddd;border-radius:12px;margin-bottom:10px;font-size:14px}
-.btn{width:100%;padding:14px;background:#7c3aed;color:white;border:none;border-radius:12px;font-weight:700;font-size:16px}
-.item{background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:10px}
-.item-top{display:flex;justify-content:space-between}
-.item img{width:100%;border-radius:10px;margin-top:8px;max-height:150px;object-fit:cover}
-.del{background:#fee2e2;color:red;border:none;padding:5px 10px;border-radius:20px;margin-top:8px}
-.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;border-top:1px solid #eee}
-.nav button{flex:1;padding:14px;border:none;background:none;font-size:14px}
-.nav button.active{color:#7c3aed;font-weight:800;border-top:3px solid #7c3aed}
-small{color:#888}
-label{font-size:13px;font-weight:600;color:#555}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;background:#f5f3ff;padding:12px;border-radius:12px;text-align:center}
+.stat b{font-size:18px}
+.stat p{font-size:12px;color:#64748b}
 </style>
 </head>
 <body>
-<div class="app">
-<div class="header"><h1>💰 Expense Tracker Pro</h1><p>Budget • Search • Bill Photo</p></div>
+
+<div class="header">
+<h1>💰 Expense Tracker Pro</h1>
+<p>Track Your Money Smartly</p>
+</div>
 
 <!-- HOME -->
-<div id="p1" class="page active">
-<div class="box"><span>Total Spent</span><h2 id="total">₹ 0</h2><span id="count"></span>
-<div class="bar"><div id="fill" style="width:0%"></div></div>
-<p id="budgetText" style="margin-top:8px;font-size:13px"></p><p id="warn" class="warn"></p></div>
-<div class="card"><span>🍔 Food</span><b id="food">₹ 0</b></div>
-<div class="card"><span>🚌 Travel</span><b id="travel">₹ 0</b></div>
-<div class="card"><span>📚 Study</span><b id="study">₹ 0</b></div>
-<div class="card"><span>🛍️ Shopping</span><b id="shop">₹ 0</b></div>
-<div style="margin-top:14px"><label>Monthly Budget Set Kara (₹)</label><input id="budgetInput" type="number" placeholder="Ex: 2000"><button class="btn" onclick="setBudget()">Save Budget</button></div>
+<div id="home" class="page active">
+<div class="card">
+<h3>Monthly Overview</h3>
+<div class="stat">
+<div><b id="totalSpent">₹0</b><p>Total Spent</p></div>
+<div><b id="totalCount">0</b><p>Total Expenses</p></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Monthly Budget</h3>
+<input type="number" id="budgetInput" placeholder="Enter Monthly Budget - Ex: 2000">
+<button onclick="saveBudget()">Save Budget</button>
+<div class="budget-bar"><div id="budgetFill" class="budget-fill"></div></div>
+<p id="budgetText" style="font-size:13px;color:#64748b">Set your budget to track spending</p>
+</div>
+
+<div class="card">
+<h3>Category Wise</h3>
+<p id="catList" style="font-size:14px;line-height:26px">No data yet</p>
+</div>
 </div>
 
 <!-- ADD -->
-<div id="p2" class="page">
-<h3>Add Expense</h3><br>
-<input id="name" placeholder="Kya kharcha kiya?">
-<input id="amount" type="number" placeholder="Amount ₹">
-<input id="date" type="date">
-<select id="category"><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Other</option></select>
-<textarea id="note" placeholder="Note lih... Ex: Friend sobat Vada Pav"></textarea>
-<label>📸 Bill / Photo (Optional)</label><input id="photo" type="file" accept="image/*">
-<button class="btn" onclick="addExpense()">+ Add Expense</button><p id="msg" style="text-align:center;color:green;margin-top:10px"></p>
+<div id="add" class="page">
+<div class="card">
+<h3>Add New Expense</h3>
+<input type="text" id="expName" placeholder="What did you spend on? - Ex: Vada Pav">
+<input type="number" id="expAmount" placeholder="Amount - Ex: 30">
+<input type="date" id="expDate">
+<select id="expCat">
+<option value="Food">🍔 Food</option>
+<option value="Travel">🚌 Travel</option>
+<option value="Study">📚 Study</option>
+<option value="Shopping">🛍️ Shopping</option>
+<option value="Other">📦 Other</option>
+</select>
+<textarea id="expNote" placeholder="Note - Ex: With friends"></textarea>
+<input type="file" id="expPhoto" accept="image/*">
+<button onclick="addExpense()">+ Add Expense</button>
+<p id="msg" style="text-align:center;color:green;margin-top:8px"></p>
+</div>
 </div>
 
 <!-- HISTORY -->
-<div id="p3" class="page">
-<h3>History</h3><br>
-<input id="search" placeholder="🔍 Search... Ex: Vada Pav" oninput="render()">
-<input id="filterDate" type="date" onchange="render()">
+<div id="history" class="page">
+<div class="card">
+<h3>Search & Filter</h3>
+<input type="text" id="search" placeholder="Search by name, category..." oninput="render()">
+<input type="date" id="filterDate" onchange="render()">
+</div>
+<div class="card">
+<h3>All Expenses</h3>
 <div id="list"></div>
+</div>
 </div>
 
 <div class="nav">
-<button class="active" onclick="show(1,this)">🏠 Home</button>
-<button onclick="show(2,this)">➕ Add</button>
-<button onclick="show(3,this)">📋 History</button>
+<div class="active" onclick="show('home',this)">🏠<br>Home</div>
+<div onclick="show('add',this)">➕<br>Add</div>
+<div onclick="show('history',this)">📋<br>History</div>
 </div>
-</div>
+
 <script>
-let expenses=JSON.parse(localStorage.getItem('expenses')||'[]');
-let budget=Number(localStorage.getItem('budget')||0);
-document.getElementById('date').valueAsDate=new Date();
-if(budget) document.getElementById('budgetInput').value=budget;
-function show(n,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('p'+n).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
-function setBudget(){budget=Number(document.getElementById('budgetInput').value);localStorage.setItem('budget',budget);render();alert('Budget Saved!');}
-function addExpense(){
-let n=document.getElementById('name').value.trim();let a=document.getElementById('amount').value;let c=document.getElementById('category').value;let d=document.getElementById('date').value;let note=document.getElementById('note').value;let file=document.getElementById('photo').files[0];
-if(!n||!a){alert('Name ani Amount bhara!');return;}
-let save=(photo)=>{expenses.unshift({name:n,amount:Number(a),cat:c,date:d,note:note,photo:photo});localStorage.setItem('expenses',JSON.stringify(expenses));document.getElementById('name').value='';document.getElementById('amount').value='';document.getElementById('note').value='';document.getElementById('msg').innerText='✅ Added! History madhe bagh';render();};
-if(file){let r=new FileReader();r.onload=e=>save(e.target.result);r.readAsDataURL(file);}else save('');
+let data = JSON.parse(localStorage.getItem('expenses')||'[]');
+let budget = localStorage.getItem('budget')||'';
+document.getElementById('budgetInput').value = budget;
+document.getElementById('expDate').valueAsDate = new Date();
+
+function show(id,el){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));
+el.classList.add('active');
 }
-function del(i){if(confirm('Delete karu?')){expenses.splice(i,1);localStorage.setItem('expenses',JSON.stringify(expenses));render();}}
-function sum(cat){return expenses.filter(e=>e.cat===cat).reduce((s,e)=>s+e.amount,0);}
+function saveBudget(){
+budget = document.getElementById('budgetInput').value;
+localStorage.setItem('budget',budget);
+render();
+alert('Budget Saved!');
+}
+function addExpense(){
+let name=document.getElementById('expName').value;
+let amt=document.getElementById('expAmount').value;
+let date=document.getElementById('expDate').value;
+let cat=document.getElementById('expCat').value;
+let note=document.getElementById('expNote').value;
+let file=document.getElementById('expPhoto').files[0];
+if(!name||!amt){alert('Please enter Name and Amount');return;}
+let reader=new FileReader();
+reader.onload=function(e){ saveData(e.target.result); };
+if(file) reader.readAsDataURL(file); else saveData('');
+function saveData(photo){
+data.push({name,amt:parseFloat(amt),date,cat,note,photo});
+localStorage.setItem('expenses',JSON.stringify(data));
+document.getElementById('msg').innerText='Added Successfully!';
+document.getElementById('expName').value='';document.getElementById('expAmount').value='';document.getElementById('expNote').value='';
+render();
+}
+}
+function delExp(i){
+if(confirm('Delete this expense?')){data.splice(i,1);localStorage.setItem('expenses',JSON.stringify(data));render();}
+}
 function render(){
-let total=expenses.reduce((s,e)=>s+e.amount,0);
-document.getElementById('total').innerText='₹ '+total;
-document.getElementById('count').innerText=expenses.length+' Expenses';
-document.getElementById('food').innerText='₹ '+sum('Food');
-document.getElementById('travel').innerText='₹ '+sum('Travel');
-document.getElementById('study').innerText='₹ '+sum('Study');
-document.getElementById('shop').innerText='₹ '+sum('Shopping');
-if(budget>0){let left=budget-total;let pct=Math.min((total/budget)*100,100);document.getElementById('fill').style.width=pct+'%';document.getElementById('fill').style.background=pct>90?'red':pct>70?'orange':'#22c55e';document.getElementById('budgetText').innerText=`Budget ₹${budget} | Uravle ₹${left}`;document.getElementById('warn').innerText=left<0?'⚠️ Budget Sampala! Thamb!':left<budget*0.2?'⚠️ Budget sampat aala!':'';
-}else{document.getElementById('budgetText').innerText='Budget set kela nahi. Var budget tak.';}
-let q=(document.getElementById('search').value||'').toLowerCase();let fd=document.getElementById('filterDate').value;
-let show=expenses.map((e,i)=>({...e,idx:i})).filter(e=>(e.name.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q)||(e.note||'').toLowerCase().includes(q))&&(!fd||e.date===fd));
-let list=document.getElementById('list');
-if(show.length===0){list.innerHTML='Kahi sapadla nahi 😊';return;}
-list.innerHTML=show.map(e=>`<div class="item"><div class="item-top"><div><b>${e.name}</b><br><small>${e.cat} • ${e.date}</small></div><b style="color:#db2777">₹${e.amount}</b></div>${e.note?`<p style="margin-top:6px;font-size:13px">📝 ${e.note}</p>`:''}${e.photo?`<img src="${e.photo}">`:''}<button class="del" onclick="del(${e.idx})">Delete ×</button></div>`).join('');
+let total=data.reduce((s,x)=>s+x.amt,0);
+document.getElementById('totalSpent').innerText='₹'+total;
+document.getElementById('totalCount').innerText=data.length;
+let cats={};
+data.forEach(x=>{cats[x.cat]=(cats[x.cat]||0)+x.amt});
+document.getElementById('catList').innerHTML=Object.keys(cats).length?Object.keys(cats).map(c=>c+' : ₹'+cats[c]).join('<br>'):'No data yet';
+let pct=budget?Math.min(100,(total/budget)*100):0;
+let fill=document.getElementById('budgetFill');
+fill.style.width=pct+'%';
+fill.className='budget-fill'+(pct>=90?' danger':pct>=70?' warning':'');
+document.getElementById('budgetText').innerText=budget?`Spent ₹${total} of ₹${budget} (${Math.round(pct)}%)`:'Set your budget to track spending';
+let q=document.getElementById('search').value.toLowerCase();
+let fd=document.getElementById('filterDate').value;
+let html='';
+data.forEach((x,i)=>{
+if(q && !(x.name.toLowerCase().includes(q)||x.cat.toLowerCase().includes(q)||x.note.toLowerCase().includes(q))) return;
+if(fd && x.date!==fd) return;
+html+=`<div class="exp-item">${x.photo?`<img src="${x.photo}">`:''}<div><b>${x.name}</b><br><span>${x.cat} • ${x.date}<br>${x.note||''}</span></div><div class="price">₹${x.amt}</div><button class="del" onclick="delExp(${i})">✕</button></div>`;
+});
+document.getElementById('list').innerHTML=html||'<p style="text-align:center;color:#94a3b8">No expenses found</p>';
 }
 render();
 </script>
 </body>
 </html>
+
