@@ -1,79 +1,88 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Expense Tracker</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:#f1f5f9;padding:16px}
-.app{max-width:420px;margin:auto;background:white;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.1)}
+body{background:#f1f5f9}
+.app{max-width:420px;margin:auto;background:white;min-height:100vh;position:relative;padding-bottom:70px}
 .header{background:linear-gradient(135deg,#7c3aed,#db2777);color:white;padding:22px;text-align:center}
-.header h1{font-size:22px}
-.header p{font-size:13px;opacity:.9;margin-top:4px}
-.total-box{background:#fdf2f8;margin:16px;padding:16px;border-radius:14px;text-align:center}
-.total-box span{font-size:13px;color:#666}
-.total-box h2{font-size:32px;color:#db2777;margin-top:4px}
-.form{padding:0 16px;display:flex;flex-direction:column;gap:10px}
-input,select{padding:13px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:15px;outline:none;width:100%}
-input:focus,select:focus{border-color:#7c3aed}
-button.add{background:#7c3aed;color:white;border:none;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
-.filters{display:flex;gap:8px;padding:16px;overflow-x:auto}
-.filters button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:white;white-space:nowrap;cursor:pointer}
-.filters button.active{background:#111;color:white}
-.list{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
-.item{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:12px}
-.item b{font-size:15px}
-.item small{color:#888;font-size:12px}
-.right{display:flex;align-items:center;gap:10px}
-.price{font-weight:800;color:#db2777}
-.del{background:#fee2e2;color:#ef4444;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px}
-.empty{text-align:center;color:#999;padding:20px;font-size:14px}
+.page{display:none;padding:16px}
+.page.active{display:block}
+.total-box{background:#fdf2f8;padding:20px;border-radius:14px;text-align:center}
+.total-box h2{font-size:34px;color:#db2777}
+.card{background:#f8fafc;padding:14px;border-radius:12px;margin-top:12px;display:flex;justify-content:space-between}
+input,select{width:100%;padding:13px;border:1.5px solid #ddd;border-radius:12px;margin-bottom:10px;font-size:15px}
+.btn{width:100%;padding:14px;background:#7c3aed;color:white;border:none;border-radius:12px;font-size:16px;font-weight:700}
+.item{display:flex;justify-content:space-between;background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:10px}
+.del{background:#fee2e2;color:red;border:none;width:30px;height:30px;border-radius:50%}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;border-top:1px solid #eee}
+.nav button{flex:1;padding:14px;border:none;background:none;font-size:14px;cursor:pointer}
+.nav button.active{color:#7c3aed;font-weight:800;border-top:3px solid #7c3aed}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="header"><h1>💰 Expense Tracker</h1><p>Track Your Daily Expenses</p></div>
+<div class="header"><h1>💰 Expense Tracker</h1><p>Sanuu's Money Manager</p></div>
+
+<!-- PAGE 1 - HOME -->
+<div id="p1" class="page active">
 <div class="total-box"><span>Total Spent</span><h2 id="total">₹ 0</h2><span id="count">0 Expenses</span></div>
-<div class="form">
+<div class="card"><span>🍔 Food</span><b id="food">₹ 0</b></div>
+<div class="card"><span>🚌 Travel</span><b id="travel">₹ 0</b></div>
+<div class="card"><span>📚 Study</span><b id="study">₹ 0</b></div>
+<div class="card"><span>🛍️ Shopping</span><b id="shop">₹ 0</b></div>
+</div>
+
+<!-- PAGE 2 - ADD -->
+<div id="p2" class="page">
+<h3 style="margin-bottom:12px">Add New Expense</h3>
 <input id="name" placeholder="Kya kharcha kiya? Ex: Vada Pav">
-<input id="amount" type="number" placeholder="Amount ₹ Ex: 50">
-<select id="category"><option value="Food">🍔 Food</option><option value="Travel">🚌 Travel</option><option value="Study">📚 Study</option><option value="Shopping">🛍️ Shopping</option><option value="Other">✨ Other</option></select>
-<button class="add" onclick="addExpense()">+ Add Expense</button>
+<input id="amount" type="number" placeholder="Amount ₹">
+<select id="category"><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Other</option></select>
+<button class="btn" onclick="addExpense()">+ Add Expense</button>
+<p style="text-align:center;margin-top:12px;color:green" id="msg"></p>
 </div>
-<div class="filters">
-<button class="active" onclick="setFilter('All',this)">All</button>
-<button onclick="setFilter('Food',this)">Food</button>
-<button onclick="setFilter('Travel',this)">Travel</button>
-<button onclick="setFilter('Study',this)">Study</button>
-<button onclick="setFilter('Shopping',this)">Shopping</button>
-<button onclick="setFilter('Other',this)">Other</button>
+
+<!-- PAGE 3 - HISTORY -->
+<div id="p3" class="page">
+<h3 style="margin-bottom:12px">All History</h3>
+<div id="list"></div>
 </div>
-<div class="list" id="list"></div>
+
+<div class="nav">
+<button class="active" onclick="show(1,this)">🏠 Home</button>
+<button onclick="show(2,this)">➕ Add</button>
+<button onclick="show(3,this)">📋 History</button>
+</div>
 </div>
 <script>
-let expenses = JSON.parse(localStorage.getItem('expenses')||'[]');
-let filter='All';
+let expenses=JSON.parse(localStorage.getItem('expenses')||'[]');
+function show(n,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('p'+n).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
 function addExpense(){
-let n=document.getElementById('name').value.trim();
-let a=document.getElementById('amount').value;
-let c=document.getElementById('category').value;
-if(!n||!a){alert('Please enter Name and Amount!');return;}
+let n=document.getElementById('name').value.trim();let a=document.getElementById('amount').value;let c=document.getElementById('category').value;
+if(!n||!a){alert('Name ani Amount bhara!');return;}
 expenses.unshift({name:n,amount:Number(a),cat:c,date:new Date().toLocaleDateString()});
 localStorage.setItem('expenses',JSON.stringify(expenses));
 document.getElementById('name').value='';document.getElementById('amount').value='';
+document.getElementById('msg').innerText='✅ Expense Added! History madhe bagh';
 render();
 }
 function del(i){expenses.splice(i,1);localStorage.setItem('expenses',JSON.stringify(expenses));render();}
-function setFilter(f,btn){filter=f;document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function sum(cat){return expenses.filter(e=>e.cat===cat).reduce((s,e)=>s+e.amount,0);}
 function render(){
-let list=document.getElementById('list');
 let total=expenses.reduce((s,e)=>s+e.amount,0);
 document.getElementById('total').innerText='₹ '+total;
 document.getElementById('count').innerText=expenses.length+' Expenses';
-let show=expenses.map((e,i)=>({...e,idx:i})).filter(e=>filter==='All'||e.cat===filter);
-if(show.length===0){list.innerHTML='<div class="empty">No expenses yet. Add one! 😊</div>';return;}
-list.innerHTML=show.map(e=>`<div class="item"><div><b>${e.name}</b><br><small>${e.cat} • ${e.date}</small></div><div class="right"><span class="price">₹${e.amount}</span><button class="del" onclick="del(${e.idx})">×</button></div></div>`).join('');
+document.getElementById('food').innerText='₹ '+sum('Food');
+document.getElementById('travel').innerText='₹ '+sum('Travel');
+document.getElementById('study').innerText='₹ '+sum('Study');
+document.getElementById('shop').innerText='₹ '+sum('Shopping');
+let list=document.getElementById('list');
+if(expenses.length===0){list.innerHTML='No expenses yet 😊';return;}
+list.innerHTML=expenses.map((e,i)=>`<div class="item"><div><b>${e.name}</b><br><small>${e.cat} • ${e.date}</small></div><div><b style="color:#db2777">₹${e.amount}</b> <button class="del" onclick="del(${i})">×</button></div></div>`).join('');
 }
 render();
 </script>
